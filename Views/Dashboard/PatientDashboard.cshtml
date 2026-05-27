@@ -1,0 +1,271 @@
+﻿@{
+    ViewData["Title"] = "Patient Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="bg-info text-white p-4 rounded-4 shadow-sm">
+                <h2 class="mb-0">
+                    <i class="fas fa-user-injured me-2"></i>Patient Dashboard
+                </h2>
+                <p class="mb-0 mt-2 opacity-75">Welcome back, @User.Identity!.Name | Your Health at a Glance</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-primary text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-calendar-plus fa-3x mb-3"></i>
+                    <h5 class="card-title">Book Appointment</h5>
+                    <p class="card-text small">Schedule a telemedicine consultation</p>
+                    <a href="/Appointments/Create" class="btn btn-light btn-sm">Book Now</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-success text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-history fa-3x mb-3"></i>
+                    <h5 class="card-title">Medical History</h5>
+                    <p class="card-text small">View your consultation records</p>
+                    <a href="/Consultations/MyHistory" class="btn btn-light btn-sm">View History</a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4 bg-warning text-white">
+                <div class="card-body text-center">
+                    <i class="fas fa-user-edit fa-3x mb-3"></i>
+                    <h5 class="card-title">Update Profile</h5>
+                    <p class="card-text small">Manage your personal information</p>
+                    <a href="/Patients/EditProfile" class="btn btn-light btn-sm">Edit Profile</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upcoming Appointments -->
+    <div class="row g-4 mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-alt me-2 text-primary"></i>Upcoming Appointments
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Health Worker</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="upcomingAppointments">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">Loading appointments...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consultation History & Health Tips -->
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-notes-medical me-2 text-info"></i>Recent Consultations
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Doctor</th>
+                                    <th>Diagnosis</th>
+                                    <th>Prescription</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="consultationHistory">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted">Loading history...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-heartbeat me-2 text-danger"></i>Health Tips
+                    </h5>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    <div id="healthTips">
+                        <p class="text-center text-muted">Loading health tips...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Health Summary Card -->
+    <div class="row g-4 mt-2">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm rounded-4 bg-gradient-light">
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <h6 class="text-muted">Total Consultations</h6>
+                            <h3 class="fw-bold text-primary" id="totalConsultations">0</h3>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 class="text-muted">Completed Appointments</h6>
+                            <h3 class="fw-bold text-success" id="completedAppointments">0</h3>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 class="text-muted">Pending Appointments</h6>
+                            <h3 class="fw-bold text-warning" id="pendingAppointments">0</h3>
+                        </div>
+                        <div class="col-md-3">
+                            <h6 class="text-muted">Last Consultation</h6>
+                            <h3 class="fw-bold text-info" id="lastConsultation">-</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-light {
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    }
+</style>
+
+<script>
+    async function loadPatientDashboard() {
+        try {
+            const response = await fetch('/Dashboard/GetPatientStats');
+            const data = await response.json();
+            
+            document.getElementById('totalConsultations').innerText = data.totalConsultations;
+            document.getElementById('completedAppointments').innerText = data.completedAppointments;
+            document.getElementById('pendingAppointments').innerText = data.pendingAppointments;
+            document.getElementById('lastConsultation').innerText = data.lastConsultation || 'None';
+            
+            renderUpcomingAppointments(data.upcomingAppointments);
+            renderConsultationHistory(data.consultationHistory);
+            renderHealthTips(data.healthTips);
+        } catch (error) {
+            console.error('Error loading dashboard:', error);
+        }
+    }
+    
+    function renderUpcomingAppointments(appointments) {
+        const tbody = document.getElementById('upcomingAppointments');
+        if (!appointments || appointments.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No upcoming appointments</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = appointments.map(apt => `
+            <tr>
+                <td><strong>${new Date(apt.appointmentDate).toLocaleDateString()}</strong><br><small>${apt.appointmentTime}</small></td>
+                <td>Dr. ${apt.healthWorkerName}</td>
+                <td>${apt.reason.substring(0, 50)}${apt.reason.length > 50 ? '...' : ''}</td>
+                <td><span class="badge bg-${apt.status === 'Pending' ? 'warning' : apt.status === 'Approved' ? 'info' : 'success'}">${apt.status}</span></td>
+                <td>
+                    ${apt.status === 'Approved' && apt.telemedicineLink ? 
+                        `<a href="${apt.telemedicineLink}" target="_blank" class="btn btn-sm btn-success">
+                            <i class="fas fa-video"></i> Join
+                        </a>` : 
+                        `<button class="btn btn-sm btn-danger" onclick="cancelAppointment(${apt.appointmentId})">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>`
+                    }
+                </td>
+            </tr>
+        `).join('');
+    }
+    
+    function renderConsultationHistory(consultations) {
+        const tbody = document.getElementById('consultationHistory');
+        if (!consultations || consultations.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No consultation history</td></tr>';
+            return;
+        }
+        
+        tbody.innerHTML = consultations.map(cons => `
+            <tr>
+                <td>${new Date(cons.consultationDate).toLocaleDateString()}</td>
+                <td>Dr. ${cons.healthWorkerName}</td>
+                <td>${cons.diagnosis}</td>
+                <td>${cons.prescription ? cons.prescription.substring(0, 30) + (cons.prescription.length > 30 ? '...' : '') : 'None'}</td>
+                <td>
+                    <button class="btn btn-sm btn-info" onclick="viewConsultation(${cons.consultationId})">
+                        <i class="fas fa-eye"></i> Details
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+    
+    function renderHealthTips(tips) {
+        const container = document.getElementById('healthTips');
+        if (!tips || tips.length === 0) {
+            container.innerHTML = '<p class="text-center text-muted">No health tips available</p>';
+            return;
+        }
+        
+        container.innerHTML = tips.map(tip => `
+            <div class="card mb-3 border-0 shadow-sm">
+                <div class="card-body">
+                    <h6 class="card-title text-primary">
+                        <i class="fas fa-lightbulb me-2"></i>${tip.title}
+                    </h6>
+                    <p class="card-text small">${tip.content}</p>
+                    <small class="text-muted">${new Date(tip.publishedDate).toLocaleDateString()}</small>
+                </div>
+            </div>
+        `).join('');
+    }
+    
+    function cancelAppointment(appointmentId) {
+        if (confirm('Are you sure you want to cancel this appointment?')) {
+            fetch(`/Appointments/Cancel/${appointmentId}`, { method: 'POST' })
+                .then(() => location.reload());
+        }
+    }
+    
+    function viewConsultation(consultationId) {
+        window.location.href = `/Consultations/Details/${consultationId}`;
+    }
+    
+    document.addEventListener('DOMContentLoaded', loadPatientDashboard);
+</script>

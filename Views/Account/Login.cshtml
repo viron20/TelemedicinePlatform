@@ -1,0 +1,103 @@
+﻿@model TelemedicinePlatform.Models.ViewModels.LoginViewModel
+
+@{
+    ViewData["Title"] = "Login";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg border-0 rounded-4">
+                <div class="card-header bg-primary text-white text-center rounded-top-4">
+                    <h3 class="mb-0">
+                        <i class="fas fa-sign-in-alt me-2"></i>Login
+                    </h3>
+                    <p class="mb-0 mt-2 small">AI-Enabled Telemedicine Platform</p>
+                </div>
+                <div class="card-body p-4">
+                    @if (TempData["Success"] != null)
+                    {
+                        <div class="alert alert-success alert-dismissible fade show" role="alert">
+                            <i class="fas fa-check-circle me-2"></i>@TempData["Success"]
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    }
+                    
+                    <form asp-route-returnurl="@ViewData["ReturnUrl"]" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label">
+                                <i class="fas fa-envelope me-2"></i>Email Address
+                            </label>
+                            <input asp-for="Email" class="form-control" placeholder="your@email.com" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label asp-for="Password" class="form-label">
+                                <i class="fas fa-lock me-2"></i>Password
+                            </label>
+                            <input asp-for="Password" class="form-control" type="password" />
+                            <span asp-validation-for="Password" class="text-danger"></span>
+                        </div>
+                        
+                        <div class="mb-3 form-check">
+                            <input asp-for="RememberMe" class="form-check-input" />
+                            <label asp-for="RememberMe" class="form-check-label">Remember me</label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary w-100 py-2">
+                            <i class="fas fa-sign-in-alt me-2"></i>Login
+                        </button>
+                    </form>
+                    
+                    <hr class="my-4" />
+                    
+                    <div class="text-center">
+                        <p class="mb-2">Demo Accounts:</p>
+                        <div class="row g-2">
+                            <div class="col">
+                                <button class="btn btn-sm btn-outline-primary w-100" onclick="fillDemo('admin@telemedicine.com', 'Admin@123')">
+                                    <i class="fas fa-user-shield"></i> Admin
+                                </button>
+                            </div>
+                            <div class="col">
+                                <button class="btn btn-sm btn-outline-success w-100" onclick="fillDemo('dr.santos@telemedicine.com', 'Worker@123')">
+                                    <i class="fas fa-user-md"></i> Health Worker
+                                </button>
+                            </div>
+                            <div class="col">
+                                <button class="btn btn-sm btn-outline-info w-100" onclick="fillDemo('juan.dela.cruz@example.com', 'Patient@123')">
+                                    <i class="fas fa-user"></i> Patient
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a asp-action="Register" class="text-decoration-none">Don't have an account? Register here</a>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mt-3 border-0 bg-light">
+                <div class="card-body text-center">
+                    <small class="text-muted">
+                        <i class="fas fa-heart text-danger"></i> Supporting SDG 3: Good Health and Well-being
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function fillDemo(email, password) {
+            document.getElementById('Email').value = email;
+            document.getElementById('Password').value = password;
+        }
+    </script>
+}

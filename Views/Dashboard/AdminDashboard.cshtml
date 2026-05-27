@@ -1,0 +1,326 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@* Chart.js CDN *@
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="bg-primary text-white p-4 rounded-4 shadow-sm">
+                <h2 class="mb-0">
+                    <i class="fas fa-chalkboard-user me-2"></i>Admin Dashboard
+                </h2>
+                <p class="mb-0 mt-2 opacity-75">Welcome back, @User.Identity!.Name | Telemedicine Platform Overview</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title opacity-75">Total Patients</h6>
+                            <h2 class="mb-0 fw-bold" id="totalPatients">0</h2>
+                        </div>
+                        <div class="rounded-circle bg-white bg-opacity-25 p-3">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-gradient-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title opacity-75">Total Appointments</h6>
+                            <h2 class="mb-0 fw-bold" id="totalAppointments">0</h2>
+                        </div>
+                        <div class="rounded-circle bg-white bg-opacity-25 p-3">
+                            <i class="fas fa-calendar-check fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-gradient-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title opacity-75">Total Consultations</h6>
+                            <h2 class="mb-0 fw-bold" id="totalConsultations">0</h2>
+                        </div>
+                        <div class="rounded-circle bg-white bg-opacity-25 p-3">
+                            <i class="fas fa-stethoscope fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 bg-gradient-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="card-title opacity-75">Active Health Workers</h6>
+                            <h2 class="mb-0 fw-bold" id="activeHealthWorkers">0</h2>
+                        </div>
+                        <div class="rounded-circle bg-white bg-opacity-25 p-3">
+                            <i class="fas fa-user-md fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Second Row Stats -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted">Pending Appointments</h6>
+                            <h3 class="fw-bold text-warning" id="pendingAppointments">0</h3>
+                        </div>
+                        <i class="fas fa-clock fa-3x text-warning opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted">Completed Consultations</h6>
+                            <h3 class="fw-bold text-success" id="completedConsultations">0</h3>
+                        </div>
+                        <i class="fas fa-check-circle fa-3x text-success opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-muted">Completion Rate</h6>
+                            <h3 class="fw-bold text-info" id="completionRate">0<span class="fs-6">%</span></h3>
+                        </div>
+                        <i class="fas fa-chart-line fa-3x text-info opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2 text-primary"></i>Monthly Appointment Statistics
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="monthlyAppointmentsChart" height="100"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-pie me-2 text-success"></i>Appointment Status
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusPieChart" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activities & Quick Actions -->
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2 text-info"></i>Recent Activities
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Entity</th>
+                                    <th>Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentActivities">
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">Loading...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4">
+                <div class="card-header bg-transparent border-0 pt-4">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-3">
+                        <a href="/Patients/Create" class="btn btn-outline-primary btn-lg">
+                            <i class="fas fa-user-plus me-2"></i>Add New Patient
+                        </a>
+                        <a href="/HealthWorkers/Create" class="btn btn-outline-success btn-lg">
+                            <i class="fas fa-user-md me-2"></i>Add Health Worker
+                        </a>
+                        <a href="/Appointments" class="btn btn-outline-info btn-lg">
+                            <i class="fas fa-calendar-alt me-2"></i>View All Appointments
+                        </a>
+                        <a href="/Reports" class="btn btn-outline-secondary btn-lg">
+                            <i class="fas fa-file-alt me-2"></i>Generate Reports
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .bg-gradient-primary { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+    .bg-gradient-success { background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); }
+    .bg-gradient-info { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+    .bg-gradient-warning { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+    .card { transition: transform 0.3s ease; }
+    .card:hover { transform: translateY(-5px); }
+</style>
+
+<script>
+    // Fetch data from server
+    async function loadDashboardData() {
+    try {
+    const response = await fetch('/Dashboard/GetAdminStats');
+    const data = await response.json();
+            
+    document.getElementById('totalPatients').innerText = data.totalPatients;
+    document.getElementById('totalAppointments').innerText = data.totalAppointments;
+    document.getElementById('totalConsultations').innerText = data.totalConsultations;
+    document.getElementById('activeHealthWorkers').innerText = data.activeHealthWorkers;
+    document.getElementById('pendingAppointments').innerText = data.pendingAppointments;
+    document.getElementById('completedConsultations').innerText = data.completedConsultations;
+    document.getElementById('completionRate').innerHTML = data.completionRate + '<span class="fs-6">%</span>';
+            
+    // Render charts
+    renderMonthlyChart(data.monthlyData);
+    renderPieChart(data.pendingAppointments, data.completedConsultations, data.totalAppointments - data.pendingAppointments - data.completedConsultations);
+            
+    // Render recent activities
+    renderRecentActivities(data.recentActivities);
+    } catch (error) {
+    console.error('Error loading dashboard data:', error);
+    }
+    }
+    
+    function renderMonthlyChart(monthlyData) {
+    const ctx = document.getElementById('monthlyAppointmentsChart').getContext('2d');
+    new Chart(ctx, {
+    type: 'bar',
+    data: {
+    labels: monthlyData.map(d => 'Day ' + d.day),
+    datasets: [{
+    label: 'Appointments',
+    data: monthlyData.map(d => d.count),
+    backgroundColor: 'rgba(102, 126, 234, 0.5)',
+    borderColor: 'rgba(102, 126, 234, 1)',
+    borderWidth: 2,
+    borderRadius: 10
+    }]
+    },
+    options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+    legend: { position: 'top' },
+    tooltip: { mode: 'index', intersect: false }
+    },
+    scales: {
+    y: { beginAtZero: true, grid: { display: true }, title: { display: true, text: 'Number of Appointments' } },
+    x: { grid: { display: false }, title: { display: true, text: 'Day of Month' } }
+    }
+    }
+    });
+    }
+    
+    function renderPieChart(pending, completed, other) {
+    const ctx = document.getElementById('statusPieChart').getContext('2d');
+    new Chart(ctx, {
+    type: 'pie',
+    data: {
+    labels: ['Pending', 'Completed', 'Other'],
+    datasets: [{
+    data: [pending, completed, other],
+    backgroundColor: ['#f4a261', '#2a9d8f', '#e9c46a'],
+    borderWidth: 0
+    }]
+    },
+    options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: { legend: { position: 'bottom' } }
+    }
+    });
+    }
+    
+    function renderRecentActivities(activities) {
+    const tbody = document.getElementById('recentActivities');
+    if (!activities || activities.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">No recent activities</td></tr>';
+    return;
+    }
+        
+    tbody.innerHTML = activities.map(activity => `
+    <tr>
+    <td><i class="fas fa-user-circle me-2"></i>${activity.userId}</td>
+    <td><span class="badge bg-${activity.action === 'Create' ? 'success' : activity.action === 'Edit' ? 'warning' : 'danger'}">${activity.action}</span></td>
+    <td>${activity.entity}</td>
+    <td><small>${new Date(activity.timestamp).toLocaleString()}</small></td>
+    </tr>
+    `).join('');
+    }
+    
+    // Load data on page load
+    document.addEventListener('DOMContentLoaded', loadDashboardData);
+</script>
